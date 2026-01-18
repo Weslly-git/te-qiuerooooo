@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Corazón Mágico ✨</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  background: radial-gradient(circle at center, #1a1a2e, #0d0d1a);
+  overflow: hidden;
+  height: 100vh;
+}
+
+canvas {
+  display: block;
+}
+
+.text {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  text-align: center;
+  color: #ffd1dc;
+  font-family: 'Georgia', serif;
+  font-size: 2em;
+  transform: translateY(-50%);
+  opacity: 0;
+  animation: fade 3s forwards;
+  animation-delay: 6s;
+}
+
+@keyframes fade { to { opacity: 1; } }
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+<div class="text">sos todo mi mundo, mi estrella mi corazon mi vida, sos todo amor sos mi mujer que mas amo💖</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+const particles = [];
+const PARTICLE_COUNT = 300;
+
+// crear partículas aleatorias
+for(let i = 0; i < PARTICLE_COUNT; i++){
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random()-0.5)*1,
+    vy: (Math.random()-0.5)*1,
+    size: 2 + Math.random()*1.5
+  });
+}
+
+// generar puntos del corazón
+function heartPoints() {
+  const points = [];
+  const scale = Math.min(canvas.width, canvas.height)/40;
+  for(let t=0; t<Math.PI*2; t+=0.02){
+    const x = 16*Math.pow(Math.sin(t),3);
+    const y = - (13*Math.cos(t) - 5*Math.cos(2*t) -2*Math.cos(3*t) - Math.cos(4*t));
+    points.push({x: x*scale + canvas.width/2, y: y*scale + canvas.height/2});
+  }
+  return points;
+}
+
+const heart = heartPoints();
+let progress = 0; // controla cuántos puntos se unen
+
+function draw() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // dibujar partículas flotantes
+  for(let p of particles){
+    ctx.fillStyle = "#ff9ab8";
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+    ctx.fill();
+
+    p.x += p.vx;
+    p.y += p.vy;
+
+    if(p.x<0 || p.x>canvas.width) p.vx*=-1;
+    if(p.y<0 || p.y>canvas.height) p.vy*=-1;
+  }
+
+  // unir partículas con puntos del corazón
+  const count = Math.min(progress, heart.length);
+  for(let i=0; i<count; i++){
+    const target = heart[i];
+    const p = particles[i % particles.length];
+
+    // mover la partícula suavemente hacia el punto
+    p.x += (target.x - p.x) * 0.05;
+    p.y += (target.y - p.y) * 0.05;
+
+    ctx.fillStyle = "#ffccd9";
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+    ctx.fill();
+
+    // opcional: línea conectando partículas cercanas
+    for(let j=i+1; j<count; j++){
+      const o = particles[j % particles.length];
+      const dx = p.x - o.x;
+      const dy = p.y - o.y;
+      const d = Math.sqrt(dx*dx + dy*dy);
+      if(d<25){
+        ctx.strokeStyle = `rgba(255,200,220,${1-d/25})`;
+        ctx.beginPath();
+        ctx.moveTo(p.x,p.y);
+        ctx.lineTo(o.x,o.y);
+        ctx.stroke();
+      }
+    }
+  }
+
+  if(progress < heart.length) progress += 2; // velocidad de formación
+
+  requestAnimationFrame(draw);
+}
+
+draw();
+
+window.onresize = () => {
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+};
+</script>
+
+</body>
+</html>
+
